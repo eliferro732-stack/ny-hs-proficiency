@@ -1,0 +1,47 @@
+column,role,description
+institution_id,ID,NYSED permanent school ID; use as the join key
+beds_code,ID,12-digit BEDS code (digit 1 = 3 means NYC; digits 7-8 = 86 means charter)
+school_name,Info,School name
+district_name,Info,District name
+county,Info,County
+nrc_category,Feature,"Need/Resource Capacity category (NYC, Large City, Rural High Needs, Average, Low Needs, Charter, etc.)"
+nrc_code,Feature,Numeric N/RC code 1-7
+nyc,Feature,1 = NYC school
+charter,Feature,1 = charter school
+cohort_size,Feature,Students in the 2021 4-year graduation cohort
+grad_rate,Outcome,"4-year August graduation rate (%), all students"
+dropout_rate,Outcome,Dropout rate (%) for the cohort
+regents_adv_rate,Outcome,% earning Regents diploma with Advanced Designation
+regents_rate,Outcome,% earning Regents diploma
+local_diploma_rate,Outcome,% earning Local diploma
+still_enrolled_rate,Outcome,% still enrolled after 4 years
+ged_rate,Outcome,% transferred to high school equivalency program
+non_diploma_rate,Outcome,% earning non-diploma credential
+prof_ela,Outcome,% of 2021 cohort scoring proficient (Level 3+) on ELA Regents
+prof_math,Outcome,% of 2021 cohort scoring proficient on Math Regents
+prof_science,Outcome,% of 2021 cohort scoring proficient on Science Regents
+prof_global_hist,Outcome,% of 2021 cohort scoring proficient on Global History & Geography Regents
+prof_us_hist,Outcome,% of 2021 cohort scoring proficient on US History & Gov't Regents
+prof_avg,Outcome,Average proficiency across the 5 Regents subjects; suggested single achievement target
+not_tested_*,Feature,"% of 2021 cohort with no valid score on each Regents subject (ela, math, science, global_hist, us_hist)"
+pct_*,Feature,"% of the graduation cohort in each subgroup (econ disadvantaged, ELL, SWD, homeless, foster, race/ethnicity, female, migrant, military parent). Based on the cohort, not total school enrollment"
+grad_rate_econ_disadv,Outcome,Grad rate for economically disadvantaged students (blank if suppressed or none)
+grad_rate_not_econ_disadv,Outcome,Grad rate for not economically disadvantaged students
+grad_rate_swd,Outcome,Grad rate for students with disabilities
+grad_rate_ell,Outcome,Grad rate for English language learners
+econ_grad_gap,Outcome,grad_rate_not_econ_disadv minus grad_rate_econ_disadv (percentage points)
+pupil_count,Feature,Pupils used for 2024-25 per-pupil spending
+spend_pp_total,Feature/Target,"2024-25 per-pupil spending, federal + state/local ($)"
+spend_pp_federal,Feature,2024-25 per-pupil spending from federal funds ($)
+spend_pp_state_local,Feature,2024-25 per-pupil spending from state/local funds ($)
+spend_pp_total_2024,Feature,"2023-24 per-pupil spending, total ($)"
+pct_federal_share,Feature,Federal share of per-pupil spending (%)
+spend_change_pct,Feature,"% change in per-pupil spending, 2023-24 to 2024-25"
+district_spend_pp,Feature,District-wide per-pupil spending (NYC = citywide figure; blank for charters)
+spend_vs_district_pct,Feature,How much more/less the school spends than its district (%)
+flag_no_spending,Flag,1 = no spending match
+flag_grad_suppressed,Flag,1 = grad rate suppressed by NYSED
+flag_spend_outlier,Flag,"1 = spending far outside normal range (beyond 3x IQR, above ~$62k/pupil)"
+flag_small_cohort,Flag,1 = cohort under 20 students (noisy rates)
+flag_regents_missing,Flag,1 = no Regents proficiency data (all are tiny cohorts already excluded)
+model_ready,Flag,1 = passes all flags; use these rows for modeling
