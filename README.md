@@ -44,4 +44,4 @@ The model finds patterns, not causes. In this data, higher spending goes with sl
 
 ## AI tools used
 
-We used Claude (Anthropic) while building the project: to help refine the model's features and data filtering, write and debug the Streamlit app, and draft this README. All results were run and checked by the team.
+Used Claude while building the project: to help debug as well as inform the process of making a app through streamlit with a github repository.
