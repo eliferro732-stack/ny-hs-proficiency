@@ -26,9 +26,9 @@ The app opens at http://localhost:8501. To retrain, run all cells of `prof_avg_m
 
 ## Using the app
 
-- **Areas:** every NYC district and county, ranked from lowest predicted proficiency. Filter to NYC or the rest of the state.
+- **Areas:** every NYC district and county, sorted by lowest predicted proficiency, lowest actual proficiency, or furthest below prediction. Filter to NYC or the rest of the state.
 - **Schools:** pick an area to see each school's actual and predicted score. A negative gap means the school scores below what the model expects for its students and funding.
-- **What if:** pick a school and change its spending, % economically disadvantaged, % English language learners and % students with disabilities to see the new prediction.
+- **What if:** pick a school and change its spending, % economically disadvantaged, % English language learners and % students with disabilities to see the new prediction. The school's other 23 features stay at their real values.
 
 ## Model
 
@@ -37,6 +37,8 @@ The app opens at http://localhost:8501. To retrain, run all cells of `prof_avg_m
 - Data: the 1,225 `model_ready` schools, minus 49 schools where more than half of students have no Regents score (consortium and international schools), so 1,176 schools.
 - Training: linear model, then one hidden layer with plain gradient descent, then Adam with mini-batches, then L2 and early stopping with the width chosen by 5-fold cross validation (scikit-learn `MLPRegressor`).
 - Result on the test set: RMSE 9.7 points, R^2 0.70 (predicting the mean: MSE 320.7).
+- Funding check: 5-fold cross validation gives R^2 0.746 with the five funding columns and 0.737 without them. The difference is within the spread between folds, so per-pupil spending adds no measurable predictive power once the student population is known.
+- One year only: the data is the 2021 cohort. Earlier cohorts were left out because pandemic-era Regents cancellations (2020 to early 2022) make their proficiency rates not comparable.
 
 The model finds patterns, not causes. In this data, higher spending goes with slightly lower scores (r = -0.16), because high-need schools receive more money.
 

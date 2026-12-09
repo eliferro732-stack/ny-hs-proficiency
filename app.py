@@ -50,6 +50,7 @@ tab1, tab2, tab3 = st.tabs(["Areas", "Schools", "What if"])
 # ---- tab 1: rank every area ----
 with tab1:
     region = st.radio("Region", ["All of NY", "NYC only", "Outside NYC"], horizontal=True)
+    sort = st.radio("Sort by", ["Lowest predicted", "Lowest actual", "Furthest below prediction"], horizontal=True)
     sub = df
     if region == "NYC only":
         sub = df[df["nyc"] == 1]
@@ -57,29 +58,37 @@ with tab1:
         sub = df[df["nyc"] == 0]
 
     areas = sub.groupby("area").agg(schools=("prof_avg", "size"), actual=("prof_avg", "mean"),
-                                    predicted=("pred", "mean"), spend_per_pupil=("spend_pp_total", "mean"),
-                                    pct_econ_disadv=("pct_econ_disadv", "mean")).round(1)
-    areas = areas[areas["schools"] >= 3].sort_values("predicted")
+                                    predicted=("pred", "mean"), gap=("gap", "mean"),
+                                    econ=("pct_econ_disadv", "mean"), ell=("pct_ell", "mean"),
+                                    swd=("pct_swd", "mean"), spend=("spend_pp_total", "mean")).round(1)
+    areas.columns = ["Schools", "Actual", "Predicted", "Gap", "% econ disadvantaged", "% ELL", "% SWD",
+                     "Spending per pupil"]
+    sort_col = {"Lowest predicted": "Predicted", "Lowest actual": "Actual", "Furthest below prediction": "Gap"}
+    titles = {"Lowest predicted": "with the lowest predicted proficiency",
+              "Lowest actual": "with the lowest actual proficiency",
+              "Furthest below prediction": "furthest below their prediction"}
+    areas = areas[areas["Schools"] >= 3].sort_values(sort_col[sort])
 
-    n = st.slider("Areas to show", 5, 30, 15)
+    n = st.slider("Areas to show", 5, len(areas), 15)
     low = areas.head(n)
     pos = np.arange(len(low))
 
     fig, ax = plt.subplots(figsize=(9, 0.35 * n + 1.5))
-    ax.barh(pos - 0.2, low["actual"], 0.4, label="actual")
-    ax.barh(pos + 0.2, low["predicted"], 0.4, label="predicted")
+    ax.barh(pos - 0.2, low["Actual"], 0.4, label="actual")
+    ax.barh(pos + 0.2, low["Predicted"], 0.4, label="predicted")
     ax.set_yticks(pos)
     ax.set_yticklabels(low.index, fontsize=8)
     ax.invert_yaxis()
     ax.set_xlim(0, 100)
     ax.set_xlabel("average prof_avg")
-    ax.set_title(f"{n} areas with the lowest predicted proficiency")
+    ax.set_title(f"{n} areas {titles[sort]}")
     ax.legend()
     ax.grid(axis="x", alpha=0.3)
     st.pyplot(fig)
     plt.close(fig)
 
-    st.write("All areas, lowest predicted first (areas with at least 3 schools):")
+    st.write(f"All {len(areas)} areas in the same order (areas with at least 3 schools). "
+             "Gap = actual minus predicted.")
     st.dataframe(areas)
 
 # ---- tab 2: look up one area and its schools ----
@@ -100,17 +109,23 @@ with tab2:
     ax.set_ylabel("predicted prof_avg")
     ax.legend()
     ax.grid(alpha=0.3)
-    st.pyplot(fig)
+    left, right = st.columns(2)
+    left.pyplot(fig)
     plt.close(fig)
 
     st.write("Schools in this area. A negative gap means the school scores below what the model expects for "
              "its students and funding.")
-    cols = ["school_name", "prof_avg", "pred", "gap", "spend_pp_total", "pct_econ_disadv", "pct_ell", "pct_swd"]
-    st.dataframe(sub[cols].round(1), hide_index=True)
+    table = sub[["school_name", "prof_avg", "pred", "gap", "spend_pp_total", "pct_econ_disadv", "pct_ell", "pct_swd"]].round(1)
+    table.columns = ["School", "Actual", "Predicted", "Gap", "Spending per pupil", "% econ disadvantaged", "% ELL",
+                     "% SWD"]
+    st.dataframe(table, hide_index=True)
 
 # ---- tab 3: change a school's numbers and predict again ----
 with tab3:
     name = st.selectbox("School", sorted(df["label"]))
+    st.caption("Sliders cover spending (the project's focus) and three of the strongest predictors: % economically "
+               "disadvantaged, % English language learners and % students with disabilities. The other 23 features "
+               "stay at the school's real values.")
     school = df[df["label"] == name].copy()
 
     c1, c2 = st.columns(2)
