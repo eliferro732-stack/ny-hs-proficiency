@@ -44,4 +44,4 @@ The model finds patterns, not causes. In this data, higher spending goes with sl
 
 ## AI tools used
 
-Used Claude while building the project: to help debug as well as inform the process of making a app through streamlit with a github repository.
+Used Claude while building the project to help debug as well as inform the process of making a app through streamlit with a github repository.
